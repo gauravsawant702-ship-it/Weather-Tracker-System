@@ -1,12 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%
     String username = (String) session.getAttribute("username");
-    String safeUsername = username == null ? "" : username
-        .replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace("\"", "&quot;")
-        .replace("'", "&#39;");
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -209,7 +203,7 @@ a { color: inherit; text-decoration: none; }
         <a class="nav-link-custom" href="index.jsp">Home</a>
         <button class="btn-theme" type="button" onclick="toggleTheme()" aria-label="Toggle light or dark theme">🌙 / ☀️</button>
         <% if (username != null) { %>
-            <span class="nav-link-custom">Welcome, <b><%= safeUsername %></b></span>
+            <span class="nav-link-custom">Welcome, <b><%= username %></b></span>
             <a class="btn btn-warning btn-sm" href="user-dashboard.jsp">Dashboard</a>
             <a class="btn btn-outline-warning btn-sm" href="LogoutServlet">Logout</a>
         <% } else { %>
@@ -484,10 +478,6 @@ function renderForecast(daily) {
 }
 
 async function loadAirQuality(lat, lon) {
-    // Clear previous city's AQI while the new request is in progress.
-    document.getElementById("aqiValue").textContent = "--";
-    document.getElementById("aqiCategory").textContent = "Loading...";
-    document.getElementById("airQualityDetails").textContent = "Fetching air quality data...";
     const url = AIR_API + "?latitude=" + encodeURIComponent(lat) +
         "&longitude=" + encodeURIComponent(lon) +
         "&current=us_aqi,pm2_5,pm10&timezone=auto";
@@ -546,7 +536,7 @@ function weatherInfo(code, isDay) {
 }
 
 function formatTemp(valueC) {
-    if (valueC === null || valueC === undefined || valueC === "" || !Number.isFinite(Number(valueC))) return "--";
+    if (!Number.isFinite(Number(valueC))) return "--";
     return Math.round(useFahrenheit ? Number(valueC) * 9 / 5 + 32 : Number(valueC));
 }
 function toggleUnits() {
@@ -559,11 +549,10 @@ function toggleTheme() {
     localStorage.setItem("weatherTheme", document.body.classList.contains("light") ? "light" : "dark");
 }
 function value(number, suffix) {
-    if (number === null || number === undefined || number === "" || !Number.isFinite(Number(number))) return "--";
-    return Number(number).toFixed(Number(number) % 1 === 0 ? 0 : 1) + suffix;
+    return Number.isFinite(Number(number)) ? Number(number).toFixed(Number(number) % 1 === 0 ? 0 : 1) + suffix : "--";
 }
 function compassDirection(degrees) {
-    if (degrees === null || degrees === undefined || degrees === "" || !Number.isFinite(Number(degrees))) return "Direction --";
+    if (!Number.isFinite(Number(degrees))) return "Direction --";
     return ["N","NE","E","SE","S","SW","W","NW"][Math.round(Number(degrees) / 45) % 8];
 }
 function formatDay(dateString) {
